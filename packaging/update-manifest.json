@@ -1,25 +1,29 @@
 {
   "schema_version": 1,
   "app": "Wyccc's Mod Manager",
-  "version": "1.4.1",
-  "published_at": "2026-11-25",
+  "version": "1.4.2",
+  "published_at": "2026-11-28",
   "download": {
-    "url": "https://gitee.com/wyccc2018/wyccc-warhammer-mod-manager/releases/download/1.4.1/Wyccc's%20Mod%20Manager.exe",
+    "url": "https://gitee.com/wyccc2018/wyccc-warhammer-mod-manager/releases/download/1.4.2/Wyccc's%20Mod%20Manager.exe",
     "mirrors": {
-      "gitee": "https://gitee.com/wyccc2018/wyccc-warhammer-mod-manager/releases/download/1.4.1/Wyccc's%20Mod%20Manager.exe",
-      "github": "https://github.com/scnjwyc/wyccc-warhammer-mod-manager/releases/download/1.4.1/Wyccc.s.Mod.Manager.exe"
+      "gitee": "https://gitee.com/wyccc2018/wyccc-warhammer-mod-manager/releases/download/1.4.2/Wyccc's%20Mod%20Manager.exe",
+      "github": "https://github.com/scnjwyc/wyccc-warhammer-mod-manager/releases/download/1.4.2/Wyccc.s.Mod.Manager.exe"
     },
     "filename": "Wyccc's Mod Manager.exe",
-    "sha256": "E1D7F53F61607028EF11274A909D7CC3F4322D3C6994696E9EE399DBE38460A4",
-    "size": 64108403
+    "sha256": "D45DD76F1771101930F1344DEEC52BED4CC4C097F37B0EA112D44F39CE95F30A",
+    "size": 64111162
   },
   "changelog": [
     {
-      "title": "新增",
+      "title": "调整",
       "changes": [
         {
-          "type": "feature",
-          "text": "创建SFO补丁的功能，在MOD上右键能看到。需要注意的是，本工具创建的SFO补丁仅仅是按照一定的通用规则将单位数值提高到SFO水平，不能解决和SFO之间的硬冲突，也不代表数值真正合理"
+          "type": "improvement",
+          "text": "生成 SFO 补丁时，跳过玩家手动忽略的缺失前置。"
+        },
+        {
+          "type": "improvement",
+          "text": "优化语音兼容补丁生成逻辑。同名音库冲突时按加载优先级覆盖，补丁继续生成。"
         }
       ]
     }
