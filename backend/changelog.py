@@ -9,6 +9,11 @@ SUPPORTED_CHANGELOG_LANGUAGES = frozenset({"zh-CN", "en-US", "ko-KR", "ru-RU", "
 
 CHANGELOG_STRUCTURE: tuple[dict[str, Any], ...] = (
     {
+        "version": "1.4.3",
+        "date": "2026-12-08",
+        "entries": (("v143_adjusted_title", (("improvement", "v143_wh3_906_audio_pool"),)),),
+    },
+    {
         "version": "1.4.2",
         "date": "2026-11-28",
         "entries": (("v142_adjusted_title", (("improvement", "v142_sfo_dependencies"), ("improvement", "v142_voice_override"))),),
@@ -849,6 +854,8 @@ CHANGELOG_STRUCTURE: tuple[dict[str, Any], ...] = (
 
 CHANGELOG_TEXT: dict[str, dict[str, str]] = {
     "zh-CN": {
+        "v143_adjusted_title": "调整",
+        "v143_wh3_906_audio_pool": "适配战锤3 9.0.6 版本更新，支持新版游戏使用音频池扩容功能。",
         "v142_adjusted_title": "调整",
         "v142_sfo_dependencies": "生成 SFO 补丁时，跳过玩家手动忽略的缺失前置。",
         "v142_voice_override": "优化语音兼容补丁生成逻辑。同名音库冲突时按加载优先级覆盖，补丁继续生成。",
@@ -1153,6 +1160,8 @@ CHANGELOG_TEXT: dict[str, dict[str, str]] = {
         "v010_updates": "支持自动检查新版本、下载校验、安全替换以及应用内更新日志。",
     },
     "en-US": {
+        "v143_adjusted_title": "Improved",
+        "v143_wh3_906_audio_pool": "Updated compatibility for the Total War: WARHAMMER III 9.0.6 update so audio pool expansion supports the new game version.",
         "v142_adjusted_title": "Improved",
         "v142_sfo_dependencies": "SFO patch generation skips missing dependencies that players have manually ignored.",
         "v142_voice_override": "Conflicting voice banks with the same path now follow load priority, allowing voice compatibility patch generation to continue.",
@@ -1457,6 +1466,8 @@ CHANGELOG_TEXT: dict[str, dict[str, str]] = {
         "v010_updates": "Supports automatic update checks, verified downloads, safe replacement, and an in-app changelog.",
     },
     "ko-KR": {
+        "v143_adjusted_title": "개선",
+        "v143_wh3_906_audio_pool": "토탈 워: 워해머 III 9.0.6 업데이트에 맞춰 오디오 메모리 풀 확장 기능이 새 게임 버전을 지원하도록 호환성을 업데이트했습니다.",
         "v142_adjusted_title": "개선",
         "v142_sfo_dependencies": "SFO 패치를 생성할 때 플레이어가 직접 무시한 누락된 종속성을 건너뜁니다.",
         "v142_voice_override": "경로가 같은 음성 뱅크가 충돌하면 로드 우선순위에 따라 덮어쓰고 호환성 패치 생성을 계속합니다.",
@@ -1761,6 +1772,8 @@ CHANGELOG_TEXT: dict[str, dict[str, str]] = {
         "v010_updates": "자동 업데이트 확인, 다운로드 검증, 안전한 교체 및 앱 내 변경 내역을 지원합니다.",
     },
     "ru-RU": {
+        "v143_adjusted_title": "Улучшения",
+        "v143_wh3_906_audio_pool": "Обновлена совместимость с патчем 9.0.6 для Total War: WARHAMMER III: расширение аудиопамяти теперь поддерживает новую версию игры.",
         "v142_adjusted_title": "Улучшения",
         "v142_sfo_dependencies": "При создании патча SFO пропускаются отсутствующие зависимости, которые игрок вручную отметил как игнорируемые.",
         "v142_voice_override": "При конфликте голосовых банков с одинаковым путём используется банк с более высоким приоритетом загрузки, и создание патча продолжается.",
@@ -2065,6 +2078,8 @@ CHANGELOG_TEXT: dict[str, dict[str, str]] = {
         "v010_updates": "Поддерживаются автоматическая проверка обновлений, проверка загрузки, безопасная замена и журнал изменений в приложении.",
     },
     "ja-JP": {
+        "v143_adjusted_title": "調整",
+        "v143_wh3_906_audio_pool": "Total War: WARHAMMER III の 9.0.6 アップデートに対応し、新しいゲームバージョンでもオーディオメモリプール拡張を利用できるようにしました。",
         "v142_adjusted_title": "調整",
         "v142_sfo_dependencies": "SFO パッチの作成時に、プレイヤーが手動で無視した不足依存関係をスキップします。",
         "v142_voice_override": "同じパスの音声バンクが競合した場合はロード優先順位に従って上書きし、互換パッチの作成を続行します。",
@@ -2369,6 +2384,8 @@ CHANGELOG_TEXT: dict[str, dict[str, str]] = {
         "v010_updates": "更新の自動確認、ダウンロード検証、安全な置換、アプリ内更新履歴に対応しました。",
     },
     "es-ES": {
+        "v143_adjusted_title": "Mejoras",
+        "v143_wh3_906_audio_pool": "Compatibilidad actualizada con la versión 9.0.6 de Total War: WARHAMMER III para que la expansión de memoria de audio funcione en la nueva versión del juego.",
         "v142_adjusted_title": "Mejoras",
         "v142_sfo_dependencies": "Al generar un parche de SFO, se omiten las dependencias faltantes que el jugador ha ignorado manualmente.",
         "v142_voice_override": "Si hay un conflicto entre bancos de voz con la misma ruta, se aplica la prioridad de carga y continúa la generación del parche de compatibilidad.",

@@ -14,6 +14,7 @@ import os
 import struct
 import subprocess
 import threading
+from collections.abc import Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -48,7 +49,7 @@ class AudioPoolProfile:
         return self.anchor[:self.patch_offset] + self.patch + self.anchor[end:]
 
 
-WH3_AUDIO_PROFILE = AudioPoolProfile(
+WH3_AUDIO_PROFILE_9050 = AudioPoolProfile(
     game_version="9.0.5.0",
     exe_sha256="d2a8a58288bf8bd86768f21ff6be036cebb1916f9c312999c60afc1abe13789f",
     exe_bytes=237842896, image_size=0xE53A000, timestamp=0x6AE2A00B,
@@ -58,14 +59,35 @@ WH3_AUDIO_PROFILE = AudioPoolProfile(
     region_rva=0x3F74280, capacity_rva=0x3F742B8, pointers_rva=0x3F742E0,
 )
 
+WH3_AUDIO_PROFILE_9060 = AudioPoolProfile(
+    game_version="9.0.6.0",
+    exe_sha256="1cc5f0d28af854586e1c66322954bab63b3ce08c3c3cf4121772cbe5a23c4b1e",
+    exe_bytes=262701008, image_size=0xFCEF000, timestamp=0x6B12164D,
+    anchor_rva=0x5B0B0A,
+    anchor=bytes.fromhex("2500009001480500007002488944246033c04889442478e816ae1a00413bc50f"),
+    patch_offset=5, patch=bytes.fromhex("b80000002090"),
+    region_rva=0x3F6A060, capacity_rva=0x3F6A098, pointers_rva=0x3F6A0C0,
+)
 
-def _verify_executable(executable: Path, profile: AudioPoolProfile) -> None:
+WH3_AUDIO_PROFILE = WH3_AUDIO_PROFILE_9060
+WH3_AUDIO_PROFILES = (WH3_AUDIO_PROFILE_9060, WH3_AUDIO_PROFILE_9050)
+
+
+def _resolve_executable_profile(
+    executable: Path, profiles: AudioPoolProfile | Sequence[AudioPoolProfile]
+) -> AudioPoolProfile:
+    """Match an on-disk executable to an exact byte-size and SHA-256 profile."""
+    candidates = (profiles,) if isinstance(profiles, AudioPoolProfile) else tuple(profiles)
     with executable.open("rb") as source:
-        if os.fstat(source.fileno()).st_size != profile.exe_bytes:
+        size = os.fstat(source.fileno()).st_size
+        matched_size = [profile for profile in candidates if profile.exe_bytes == size]
+        if not matched_size:
             raise AudioPoolError("audioPool.unsupportedVersion")
         digest = hashlib.file_digest(source, "sha256").hexdigest()
-    if digest != profile.exe_sha256:
-        raise AudioPoolError("audioPool.unsupportedVersion")
+    for profile in matched_size:
+        if digest == profile.exe_sha256:
+            return profile
+    raise AudioPoolError("audioPool.unsupportedVersion")
 
 
 def _verify_image_header(header: bytes, profile: AudioPoolProfile) -> None:
@@ -262,11 +284,12 @@ class _WindowsChild:
 
 
 def _launch_verified_process(executable: Path, arguments: list[str], cwd: Path,
-                             env: dict[str, str], creationflags: int, profile: AudioPoolProfile):
+                             env: dict[str, str], creationflags: int,
+                             profiles: AudioPoolProfile | Sequence[AudioPoolProfile]):
     child = None
     try:
         with _executable_lock(executable):
-            _verify_executable(executable, profile)
+            profile = _resolve_executable_profile(executable, profiles)
             child = _WindowsChild.create(executable, arguments, cwd, env, creationflags)
             state = _patch_suspended_image(child.memory, child.image_base, profile)
         # Release our file guard before any game/DRM initialization can run.
@@ -289,7 +312,7 @@ def launch_with_audio_pool(executable: Path, arguments: list[str], *, cwd: Path,
     if executable.name.casefold() != "warhammer3.exe":
         raise AudioPoolError("audioPool.unsupportedVersion")
     try:
-        return _launch_verified_process(executable, arguments, cwd, env, creationflags, WH3_AUDIO_PROFILE)
+        return _launch_verified_process(executable, arguments, cwd, env, creationflags, WH3_AUDIO_PROFILES)
     except AudioPoolError:
         logger.exception("Audio pool startup rejected")
         raise

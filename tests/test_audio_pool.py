@@ -123,8 +123,59 @@ def test_unknown_executable_cannot_create_a_child(tmp_path):
     executable.write_bytes(b"different game build")
     with patch.object(audio_pool, "_WindowsChild") as child:
         with pytest.raises(audio_pool.AudioPoolError, match="unsupportedVersion"):
-            audio_pool._launch_verified_process(executable, [], tmp_path, {}, 0, audio_pool.WH3_AUDIO_PROFILE)
+            audio_pool._launch_verified_process(executable, [], tmp_path, {}, 0, audio_pool.WH3_AUDIO_PROFILES)
     child.create.assert_not_called()
+
+
+def test_configured_wh3_profiles_have_distinct_identities_and_valid_anchors():
+    versions = [profile.game_version for profile in audio_pool.WH3_AUDIO_PROFILES]
+    assert versions == ["9.0.6.0", "9.0.5.0"]
+    assert audio_pool.WH3_AUDIO_PROFILE == audio_pool.WH3_AUDIO_PROFILE_9060
+    hashes = {profile.exe_sha256 for profile in audio_pool.WH3_AUDIO_PROFILES}
+    assert len(hashes) == len(audio_pool.WH3_AUDIO_PROFILES)
+    for profile in audio_pool.WH3_AUDIO_PROFILES:
+        assert len(profile.exe_sha256) == 64
+        assert len(profile.anchor) == 32
+        assert len(profile.patch) == 6
+        assert profile.anchor_rva > 0 and profile.region_rva > 0
+        assert profile.capacity_rva == profile.region_rva + 0x38
+        assert profile.pointers_rva == profile.region_rva + 0x60
+
+
+def test_multi_profile_selects_only_exact_hash_match(tmp_path):
+    image_a, profile_a = fixture_image()
+    image_b = bytearray(image_a)
+    image_b.extend(b"\0" * 64)
+    struct.pack_into("<I", image_b, 0x108, 67890)
+    struct.pack_into("<I", image_b, 0x150, len(image_b))
+    profile_b = replace(
+        profile_a, game_version="9.0.6.0-fixture",
+        exe_sha256=hashlib.sha256(image_b).hexdigest(),
+        exe_bytes=len(image_b), image_size=len(image_b), timestamp=67890,
+    )
+    executable = tmp_path / "Warhammer3.exe"
+    executable.write_bytes(image_b)
+    memory = ImageMemory(image_b)
+    child = Mock(pid=77, memory=memory, image_base=memory.base)
+    with patch.object(audio_pool._WindowsChild, "create", return_value=child):
+        launched, receipt = audio_pool._launch_verified_process(
+            executable, [], tmp_path, {}, 0, (profile_a, profile_b),
+        )
+    assert launched is child
+    assert receipt["state"] == "applied"
+    assert receipt["game_version"] == "9.0.6.0-fixture"
+    assert receipt["exe_sha256"] == profile_b.exe_sha256
+    child.resume.assert_called_once_with()
+
+    # Same file size as profile_b with one altered byte must still be rejected.
+    image_b[-1] ^= 1
+    executable.write_bytes(image_b)
+    with patch.object(audio_pool._WindowsChild, "create") as create:
+        with pytest.raises(audio_pool.AudioPoolError, match="unsupportedVersion"):
+            audio_pool._launch_verified_process(
+                executable, [], tmp_path, {}, 0, (profile_a, profile_b),
+            )
+    create.assert_not_called()
 
 
 def test_same_sized_but_different_executable_hash_is_rejected(tmp_path):
