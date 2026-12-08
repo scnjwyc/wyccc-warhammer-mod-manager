@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "app": "Wyccc's Mod Manager",
-  "version": "1.4.2",
-  "published_at": "2026-11-28",
+  "version": "1.4.3",
+  "published_at": "2026-12-08",
   "download": {
-    "url": "https://gitee.com/wyccc2018/wyccc-warhammer-mod-manager/releases/download/1.4.2/Wyccc's%20Mod%20Manager.exe",
+    "url": "https://gitee.com/wyccc2018/wyccc-warhammer-mod-manager/releases/download/1.4.3/Wyccc's%20Mod%20Manager.exe",
     "mirrors": {
-      "gitee": "https://gitee.com/wyccc2018/wyccc-warhammer-mod-manager/releases/download/1.4.2/Wyccc's%20Mod%20Manager.exe",
-      "github": "https://github.com/scnjwyc/wyccc-warhammer-mod-manager/releases/download/1.4.2/Wyccc.s.Mod.Manager.exe"
+      "gitee": "https://gitee.com/wyccc2018/wyccc-warhammer-mod-manager/releases/download/1.4.3/Wyccc's%20Mod%20Manager.exe",
+      "github": "https://github.com/scnjwyc/wyccc-warhammer-mod-manager/releases/download/1.4.3/Wyccc.s.Mod.Manager.exe"
     },
     "filename": "Wyccc's Mod Manager.exe",
-    "sha256": "D45DD76F1771101930F1344DEEC52BED4CC4C097F37B0EA112D44F39CE95F30A",
-    "size": 64111162
+    "sha256": "3EFEE71731A9AE804AFD42C2F9A3CE464E44E049AF796818FFDDD66E5CFA2102",
+    "size": 65709154
   },
   "changelog": [
     {
@@ -19,11 +19,7 @@
       "changes": [
         {
           "type": "improvement",
-          "text": "生成 SFO 补丁时，跳过玩家手动忽略的缺失前置。"
-        },
-        {
-          "type": "improvement",
-          "text": "优化语音兼容补丁生成逻辑。同名音库冲突时按加载优先级覆盖，补丁继续生成。"
+          "text": "适配战锤3 9.0.6 版本更新，支持新版游戏使用音频池扩容功能。"
         }
       ]
     }
