@@ -1,25 +1,34 @@
 {
   "schema_version": 1,
   "app": "Wyccc's Mod Manager",
-  "version": "1.4.3",
-  "published_at": "2026-12-08",
+  "version": "1.4.4",
+  "published_at": "2026-12-26",
   "download": {
-    "url": "https://gitee.com/wyccc2018/wyccc-warhammer-mod-manager/releases/download/1.4.3/Wyccc's%20Mod%20Manager.exe",
+    "url": "https://gitee.com/wyccc2018/wyccc-warhammer-mod-manager/releases/download/1.4.4/Wyccc's%20Mod%20Manager.exe",
     "mirrors": {
-      "gitee": "https://gitee.com/wyccc2018/wyccc-warhammer-mod-manager/releases/download/1.4.3/Wyccc's%20Mod%20Manager.exe",
-      "github": "https://github.com/scnjwyc/wyccc-warhammer-mod-manager/releases/download/1.4.3/Wyccc.s.Mod.Manager.exe"
+      "gitee": "https://gitee.com/wyccc2018/wyccc-warhammer-mod-manager/releases/download/1.4.4/Wyccc's%20Mod%20Manager.exe",
+      "github": "https://github.com/scnjwyc/wyccc-warhammer-mod-manager/releases/download/1.4.4/Wyccc.s.Mod.Manager.exe"
     },
     "filename": "Wyccc's Mod Manager.exe",
-    "sha256": "3EFEE71731A9AE804AFD42C2F9A3CE464E44E049AF796818FFDDD66E5CFA2102",
-    "size": 65709154
+    "sha256": "EF62FD1609A9F910E08A983A03399596DE1296A93341C864532138B60380F5D6",
+    "size": 65719261
   },
   "changelog": [
     {
-      "title": "调整",
+      "title": "新增",
+      "changes": [
+        {
+          "type": "feature",
+          "text": "新增将MOD批量添加到指定播放集的功能"
+        }
+      ]
+    },
+    {
+      "title": "优化",
       "changes": [
         {
           "type": "improvement",
-          "text": "适配战锤3 9.0.6 版本更新，支持新版游戏使用音频池扩容功能。"
+          "text": "优化MOD排序逻辑"
         }
       ]
     }
