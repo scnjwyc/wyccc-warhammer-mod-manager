@@ -9,6 +9,14 @@ SUPPORTED_CHANGELOG_LANGUAGES = frozenset({"zh-CN", "en-US", "ko-KR", "ru-RU", "
 
 CHANGELOG_STRUCTURE: tuple[dict[str, Any], ...] = (
     {
+        "version": "1.4.4",
+        "date": "2026-12-26",
+        "entries": (
+            ("v144_added_title", (("feature", "v144_batch_add_playsets"),)),
+            ("v144_adjusted_title", (("improvement", "v144_mod_sort_order"),)),
+        ),
+    },
+    {
         "version": "1.4.3",
         "date": "2026-12-08",
         "entries": (("v143_adjusted_title", (("improvement", "v143_wh3_906_audio_pool"),)),),
@@ -854,6 +862,10 @@ CHANGELOG_STRUCTURE: tuple[dict[str, Any], ...] = (
 
 CHANGELOG_TEXT: dict[str, dict[str, str]] = {
     "zh-CN": {
+        "v144_added_title": "新增",
+        "v144_adjusted_title": "优化",
+        "v144_batch_add_playsets": "新增将MOD批量添加到指定播放集的功能",
+        "v144_mod_sort_order": "优化MOD排序逻辑",
         "v143_adjusted_title": "调整",
         "v143_wh3_906_audio_pool": "适配战锤3 9.0.6 版本更新，支持新版游戏使用音频池扩容功能。",
         "v142_adjusted_title": "调整",
@@ -1160,6 +1172,10 @@ CHANGELOG_TEXT: dict[str, dict[str, str]] = {
         "v010_updates": "支持自动检查新版本、下载校验、安全替换以及应用内更新日志。",
     },
     "en-US": {
+        "v144_added_title": "Added",
+        "v144_adjusted_title": "Improved",
+        "v144_batch_add_playsets": "Added support for batch-adding MODs to selected playsets.",
+        "v144_mod_sort_order": "Improved MOD load-order sorting logic.",
         "v143_adjusted_title": "Improved",
         "v143_wh3_906_audio_pool": "Updated compatibility for the Total War: WARHAMMER III 9.0.6 update so audio pool expansion supports the new game version.",
         "v142_adjusted_title": "Improved",
@@ -1466,6 +1482,10 @@ CHANGELOG_TEXT: dict[str, dict[str, str]] = {
         "v010_updates": "Supports automatic update checks, verified downloads, safe replacement, and an in-app changelog.",
     },
     "ko-KR": {
+        "v144_added_title": "추가",
+        "v144_adjusted_title": "개선",
+        "v144_batch_add_playsets": "선택한 플레이셋에 MOD를 일괄 추가하는 기능을 추가했습니다.",
+        "v144_mod_sort_order": "MOD 정렬 로직을 개선했습니다.",
         "v143_adjusted_title": "개선",
         "v143_wh3_906_audio_pool": "토탈 워: 워해머 III 9.0.6 업데이트에 맞춰 오디오 메모리 풀 확장 기능이 새 게임 버전을 지원하도록 호환성을 업데이트했습니다.",
         "v142_adjusted_title": "개선",
@@ -1772,6 +1792,10 @@ CHANGELOG_TEXT: dict[str, dict[str, str]] = {
         "v010_updates": "자동 업데이트 확인, 다운로드 검증, 안전한 교체 및 앱 내 변경 내역을 지원합니다.",
     },
     "ru-RU": {
+        "v144_added_title": "Добавлено",
+        "v144_adjusted_title": "Улучшения",
+        "v144_batch_add_playsets": "Добавлена возможность пакетного добавления модов в выбранные наборы.",
+        "v144_mod_sort_order": "Улучшена логика сортировки порядка загрузки модов.",
         "v143_adjusted_title": "Улучшения",
         "v143_wh3_906_audio_pool": "Обновлена совместимость с патчем 9.0.6 для Total War: WARHAMMER III: расширение аудиопамяти теперь поддерживает новую версию игры.",
         "v142_adjusted_title": "Улучшения",
@@ -2078,6 +2102,10 @@ CHANGELOG_TEXT: dict[str, dict[str, str]] = {
         "v010_updates": "Поддерживаются автоматическая проверка обновлений, проверка загрузки, безопасная замена и журнал изменений в приложении.",
     },
     "ja-JP": {
+        "v144_added_title": "追加",
+        "v144_adjusted_title": "改善",
+        "v144_batch_add_playsets": "選択したプレイセットへ MOD を一括追加する機能を追加しました。",
+        "v144_mod_sort_order": "MOD の並び替えロジックを改善しました。",
         "v143_adjusted_title": "調整",
         "v143_wh3_906_audio_pool": "Total War: WARHAMMER III の 9.0.6 アップデートに対応し、新しいゲームバージョンでもオーディオメモリプール拡張を利用できるようにしました。",
         "v142_adjusted_title": "調整",
@@ -2384,6 +2412,10 @@ CHANGELOG_TEXT: dict[str, dict[str, str]] = {
         "v010_updates": "更新の自動確認、ダウンロード検証、安全な置換、アプリ内更新履歴に対応しました。",
     },
     "es-ES": {
+        "v144_added_title": "Añadido",
+        "v144_adjusted_title": "Mejoras",
+        "v144_batch_add_playsets": "Se añadió la función para agregar MODs en lote a los conjuntos seleccionados.",
+        "v144_mod_sort_order": "Se optimizó la lógica de ordenación de MODs.",
         "v143_adjusted_title": "Mejoras",
         "v143_wh3_906_audio_pool": "Compatibilidad actualizada con la versión 9.0.6 de Total War: WARHAMMER III para que la expansión de memoria de audio funcione en la nueva versión del juego.",
         "v142_adjusted_title": "Mejoras",

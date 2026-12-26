@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { encyclopediaEntries } from './encyclopediaLanguages'
 import { diagnosticsEntries } from './diagnosticsLanguages'
 import { folderEntries } from './folderLanguages'
+import { playsetBatchEntries } from './playsetBatchLanguages'
 import { shareEntries } from './shareLanguages'
 import { schemaEntries } from './schemaLanguages'
 import { launchComparisonEntries } from './launchComparisonLanguages'
@@ -543,7 +544,7 @@ const entries = {
   'compatibilityPatch.title': ['兼容补丁', 'Compatibility patch', '호환 패치', 'Патч совместимости', '互換パッチ'],
   'compatibilityPatch.tier5Title': ['五级小城美化兼容', 'Tier 5 settlement appearance compatibility', '5단계 소도시 외형 호환', 'Совместимость облика малых поселений 5-го уровня', '小規模集落レベル5の外観互換'],
   'compatibilityPatch.tier5Description': ['为当前启用的城市美化 MOD 补齐四、五级小城外观，沿用原有模型并保留已有高级外观。', 'Complete tier 4 and 5 minor-settlement appearances for enabled beautification MODs, reusing their models and preserving existing higher-tier appearances.', '활성 도시 외형 MOD의 모델을 재사용하여 4·5단계 소도시 외형을 보완하고 기존 상위 단계 외형을 유지합니다.', 'Дополняет облик малых поселений 4-го и 5-го уровней для включённых MOD, используя их модели и сохраняя готовые облики старших уровней.', '有効な都市外観 MOD のモデルを使って小規模集落のレベル4・5の外観を補完し、既存の上位レベルの外観を保持します。'],
-  'compatibilityPatch.tier5Required': ['需要安装 wyccc_tier5_patch.pack，并启用五级小城 MOD。当前缺少：{mods}', 'Install wyccc_tier5_patch.pack and enable the tier 5 minor-settlement MOD. Missing: {mods}', 'wyccc_tier5_patch.pack을 설치하고 5단계 소도시 MOD를 활성화하세요. 누락: {mods}', 'Установите wyccc_tier5_patch.pack и включите MOD малых поселений 5-го уровня. Отсутствует: {mods}', 'wyccc_tier5_patch.pack を導入し、小規模集落レベル5 MOD を有効にしてください。不足: {mods}'],
+  'compatibilityPatch.tier5Required': ['需要订阅 Tier Five Minor Settlements Ultimate Patch，并启用 Tier Five Settlements For All Factions。当前缺少：{mods}', 'Subscribe to Tier Five Minor Settlements Ultimate Patch and enable Tier Five Settlements For All Factions. Missing: {mods}', 'Tier Five Minor Settlements Ultimate Patch를 구독하고 Tier Five Settlements For All Factions를 활성화하세요. 누락: {mods}', 'Подпишитесь на Tier Five Minor Settlements Ultimate Patch и включите Tier Five Settlements For All Factions. Отсутствует: {mods}', 'Tier Five Minor Settlements Ultimate Patch をサブスクライブし、Tier Five Settlements For All Factions を有効にしてください。不足: {mods}'],
   'compatibilityPatch.tier5RuntimeNote': ['补丁默认隐藏，无需启用或排序。勾选后，通过本启动器启动时根据当前启用的 MOD 自动生成兼容配置。', 'The marker Pack is hidden by default and needs no activation or ordering. When checked, this launcher generates compatibility data from your enabled MODs on launch.', '표시용 Pack은 기본 숨김 상태이며 활성화나 정렬이 필요 없습니다. 체크하면 이 런처로 실행할 때 활성 MOD에 맞는 호환 데이터를 생성합니다.', 'Pack-маркер скрыт по умолчанию: включать и сортировать его не нужно. При включённой опции лаунчер создаёт данные совместимости из включённых MOD перед запуском.', '機能用 Pack は初期状態で非表示になり、有効化や並べ替えは不要です。チェックすると、このランチャーでの起動時に有効な MOD から互換データを生成します。'],
   'compatibilityPatch.towerTitle': ['爬塔模式动态兼容', 'Standalone Roguelike STS Mode dynamic compatibility', 'Standalone Roguelike STS Mode 동적 호환', 'Динамическая совместимость Standalone Roguelike STS Mode', 'Standalone Roguelike STS Mode 動的互換'],
   'compatibilityPatch.towerDescription': ['仅在独立肉鸽爬塔模式启用时可用。动态扫描已启用 MOD 的唯一英雄、单位容量和装备限制，并写入隐藏的启动补丁。', 'Available only when Standalone Roguelike STS Mode is enabled. Scans enabled MODs for unique heroes, unit capacity, and equipment restrictions, then writes them into the hidden launch patch.', 'Standalone Roguelike STS Mode가 활성화된 경우에만 사용할 수 있습니다. 활성 MOD의 고유 영웅, 유닛 수용량, 장비 제한을 스캔해 숨겨진 실행 패치에 기록합니다.', 'Доступно только при включённом Standalone Roguelike STS Mode. Сканирует включённые MOD на уникальных героев, лимиты отрядов и ограничения снаряжения и записывает их в скрытый патч запуска.', 'Standalone Roguelike STS Mode が有効な場合のみ使用できます。有効な MOD の固有英雄、ユニット容量、装備制限を走査し、非表示の起動パッチに書き込みます。'],
@@ -1277,7 +1278,7 @@ const spanishEntries = {
   "compatibilityPatch.title": "Parche de compatibilidad",
   "compatibilityPatch.tier5Title": "Compatibilidad de apariencia de asentamientos de nivel 5",
   "compatibilityPatch.tier5Description": "Completa la apariencia de los asentamientos menores de nivel 4 y 5 para los MOD activos, reutilizando sus modelos y conservando las apariencias de niveles superiores ya existentes.",
-  "compatibilityPatch.tier5Required": "Instala wyccc_tier5_patch.pack y activa el MOD de asentamientos menores de nivel 5. Falta: {mods}",
+  "compatibilityPatch.tier5Required": "Suscríbete a Tier Five Minor Settlements Ultimate Patch y activa Tier Five Settlements For All Factions. Falta: {mods}",
   "compatibilityPatch.tier5RuntimeNote": "El Pack marcador se oculta por defecto y no necesita activación ni ordenación. Al marcar la opción, este lanzador genera datos de compatibilidad a partir de los MOD activos antes de iniciar el juego.",
   "compatibilityPatch.towerTitle": "Compatibilidad dinámica de Standalone Roguelike STS Mode",
   "compatibilityPatch.towerDescription": "Disponible solo con Standalone Roguelike STS Mode activo. Analiza los MOD activos para registrar héroes únicos, límites de unidades y restricciones de equipo en el parche de inicio oculto.",
@@ -1837,7 +1838,7 @@ for (const [key, variants] of Object.entries(diagnosticsEntries)) {
   spanishEntries[key] = variants[5]
 }
 
-for (const [key, variants] of Object.entries({ ...folderEntries, ...shareEntries, ...schemaEntries, ...launchComparisonEntries, ...exceptionProbeEntries, ...audioPoolEntries, ...aiAnalysisEntries, ...voiceCompatibilityEntries })) {
+for (const [key, variants] of Object.entries({ ...folderEntries, ...playsetBatchEntries, ...shareEntries, ...schemaEntries, ...launchComparisonEntries, ...exceptionProbeEntries, ...audioPoolEntries, ...aiAnalysisEntries, ...voiceCompatibilityEntries })) {
   entries[key] = variants.slice(0, 5)
   spanishEntries[key] = variants[5]
 }
@@ -1938,6 +1939,7 @@ export const localizeBackendMessage = (message, fallbackKey = 'common.backendFai
   if (Object.prototype.hasOwnProperty.call(aiAnalysisEntries, value)) return t(value)
   if (Object.prototype.hasOwnProperty.call(diagnosticsEntries, value)) return t(value)
   if (Object.prototype.hasOwnProperty.call(folderEntries, value)) return t(value)
+  if (Object.prototype.hasOwnProperty.call(playsetBatchEntries, value)) return t(value)
   if (Object.prototype.hasOwnProperty.call(schemaEntries, value)) return t(value)
   if (Object.prototype.hasOwnProperty.call(audioPoolEntries, value)) return t(value)
   if (Object.prototype.hasOwnProperty.call(launchComparisonEntries, value)) return t(value)

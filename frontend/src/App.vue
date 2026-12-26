@@ -6,6 +6,7 @@ import { useAppStore } from './store'
 import { GAME_OPTIONS } from './games'
 import ConfirmationModal from './components/ConfirmationModal.vue'
 import FolderNameModal from './components/FolderNameModal.vue'
+import AddToPlaysetsModal from './components/AddToPlaysetsModal.vue'
 import DeleteModsModal from './components/DeleteModsModal.vue'
 import CompatibilityPatchModal from './components/CompatibilityPatchModal.vue'
 import { tier5PackRequirement } from './tier5Compatibility'
@@ -80,12 +81,14 @@ const contextMenu = reactive({ open: false, x: 0, y: 0, modId: '' })
 const workshopPublish = reactive({ open: false, mode: 'upload', modId: '', queue: [] })
 const confirmationDialog = reactive({ open: false, message: '', confirmLabel: '', danger: false })
 const folderDialog = reactive({ open: false, rename: false, folderId: '', name: '', modIds: [], error: '' })
+const playsetBatchDialog = reactive({ open: false, modIds: [], error: '' })
 const modDragSource = ref(null)
 let runtimeTimer = 0
 let updateTimer = 0
 let confirmationResolver = null
 
 const contextMod = computed(() => store.modMap.get(contextMenu.modId) || null)
+const playsetBatchMods = computed(() => playsetBatchDialog.modIds.map(id => store.modMap.get(id)).filter(Boolean))
 const contextModActive = computed(() => !!contextMod.value && store.activeIds.includes(contextMod.value.id))
 const activeGame = computed(() => store.settings.selected_game || 'warhammer3')
 const supportsWh3Tools = computed(() => activeGame.value === 'warhammer3')
@@ -528,6 +531,7 @@ const shortcutsBlocked = () => (
   || contextMenu.open
   || confirmationDialog.open
   || folderDialog.open
+  || playsetBatchDialog.open
   || workshopPublish.open
 )
 
@@ -613,6 +617,16 @@ const deleteModFolder = async folder => {
   }
 }
 
+const submitAddToPlaysets = async playsetIds => {
+  playsetBatchDialog.error = ''
+  try {
+    const result = await store.addModsToPlaysets(playsetBatchDialog.modIds, playsetIds)
+    if (result) playsetBatchDialog.open = false
+  } catch (error) {
+    playsetBatchDialog.error = error.message || String(error)
+  }
+}
+
 const handleContextAction = async ({ action, value, mod }) => {
   if (!mod) return
   const actionIds = [...selectedActionIds(mod.id)]
@@ -623,6 +637,8 @@ const handleContextAction = async ({ action, value, mod }) => {
       await store.assignModFolder(actionIds, value)
     } else if (action === 'remove-from-folder') {
       await store.assignModFolder(actionIds)
+    } else if (action === 'add-to-playsets') {
+      Object.assign(playsetBatchDialog, { open: true, modIds: actionIds, error: '' })
     } else if (action === 'toggle-active') {
       if (store.activeIds.includes(mod.id)) disableSelected(mod.id)
       else enableSelected(mod.id)
@@ -1635,6 +1651,7 @@ onBeforeUnmount(() => {
       :sfo-patch-supported="supportsWh3Tools"
       :voice-units-table-compatibility-supported="supportsWh3Tools"
       :folders="store.modFolders"
+      :playsets="store.playsets"
       @close="closeModContextMenu"
       @action="handleContextAction"
     />
@@ -1660,6 +1677,18 @@ onBeforeUnmount(() => {
       :error="folderDialog.error"
       @close="folderDialog.open = false"
       @submit="submitModFolderName"
+    />
+
+    <AddToPlaysetsModal
+      :open="playsetBatchDialog.open"
+      :mods="playsetBatchMods"
+      :playsets="store.playsets"
+      :current-playset-id="store.currentPlaysetId"
+      :current-active-ids="store.activeIds"
+      :busy="!!store.busy"
+      :error="playsetBatchDialog.error"
+      @close="playsetBatchDialog.open = false"
+      @submit="submitAddToPlaysets"
     />
 
     <ConfirmationModal

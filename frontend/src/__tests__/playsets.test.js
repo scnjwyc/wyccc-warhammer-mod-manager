@@ -412,4 +412,89 @@ describe('playset state', () => {
       vi.useRealTimers()
     }
   })
+
+  it('adds MODs to other playsets without altering the active list or writing load order', async () => {
+    const otherA = { id: 'other-a', name: '战役A', is_default: false, mod_ids: [] }
+    const otherB = { id: 'other-b', name: '战役B', is_default: false, mod_ids: ['a'] }
+    invokeMock.mockResolvedValue({
+      game_id: 'warhammer3',
+      playsets: [
+        defaultPlayset,
+        { ...otherA, mod_ids: ['a', 'c'] },
+        { ...otherB, mod_ids: ['a', 'c'] },
+      ],
+      current_playset: defaultPlayset,
+      ordered_mod_ids: ['a', 'b'],
+      missing_mod_ids: [],
+      mod_count: 2,
+      updated_playset_ids: ['other-a', 'other-b'],
+      unchanged_playset_ids: [],
+      added_entries_count: 3,
+      current_playset_changed: false,
+    })
+
+    const store = useAppStore()
+    store.settings = { selected_game: 'warhammer3' }
+    store.playsets = [defaultPlayset, otherA, otherB]
+    store.currentPlaysetId = 'default'
+    store.activeIds = ['a', 'b']
+
+    await store.addModsToPlaysets(['a', 'c'], ['other-a', 'other-b'])
+
+    expect(invokeMock).toHaveBeenCalledTimes(1)
+    expect(invokeMock).toHaveBeenCalledWith('add_mods_to_playsets', ['a', 'c'], ['other-a', 'other-b'], 'warhammer3')
+    expect(store.activeIds).toEqual(['a', 'b'])
+    expect(store.playsets.find(item => item.id === 'other-a').mod_ids).toEqual(['a', 'c'])
+    expect(store.toast.type).toBe('success')
+  })
+
+  it('updates current activeIds, records undo history, and saves load order when current playset is included', async () => {
+    const other = { id: 'other', name: '战役', is_default: false, mod_ids: [] }
+    invokeMock.mockImplementation(async (method, ...args) => {
+      if (method === 'add_mods_to_playsets') {
+        return {
+          game_id: 'warhammer3',
+          playsets: [
+            { ...defaultPlayset, mod_ids: ['a', 'b', 'c'] },
+            { ...other, mod_ids: ['c'] },
+          ],
+          current_playset: { ...defaultPlayset, mod_ids: ['a', 'b', 'c'] },
+          ordered_mod_ids: ['a', 'b', 'c'],
+          missing_mod_ids: [],
+          mod_count: 1,
+          updated_playset_ids: ['default', 'other'],
+          unchanged_playset_ids: [],
+          added_entries_count: 2,
+          current_playset_changed: true,
+        }
+      }
+      if (method === 'update_playset') {
+        const [, modIds] = args
+        return {
+          playsets: [{ ...defaultPlayset, mod_ids: modIds }, { ...other, mod_ids: ['c'] }],
+          current_playset: { ...defaultPlayset, mod_ids: modIds },
+        }
+      }
+      if (method === 'save_load_order') return { order_token: 'saved-token', backup: null }
+      throw new Error(`unexpected method: ${method}`)
+    })
+
+    const store = useAppStore()
+    store.settings = { selected_game: 'warhammer3' }
+    store.mods = ['a', 'b', 'c'].map(id => ({ id, pack_name: `${id}.pack` }))
+    store.playsets = [defaultPlayset, other]
+    store.currentPlaysetId = 'default'
+    store.activeIds = ['a', 'b']
+
+    await store.addModsToPlaysets(['c'], ['default', 'other'])
+    await store.flushPlaysetUpdates()
+
+    expect(store.activeIds).toEqual(['a', 'b', 'c'])
+    expect(store.canUndoListChange).toBe(true)
+    expect(invokeMock.mock.calls.map(call => call[0])).toEqual([
+      'add_mods_to_playsets',
+      'update_playset',
+      'save_load_order',
+    ])
+  })
 })

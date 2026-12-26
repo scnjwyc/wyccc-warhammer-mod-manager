@@ -39,6 +39,78 @@ def current_order_path(game_path: str, preferred_name: str = "") -> Path:
     return primary if primary.is_file() or not fallback.is_file() else fallback
 
 
+def default_load_order_key(asset: ModAsset) -> tuple[str, str]:
+    return (asset.pack_name.lower(), asset.id.lower())
+
+
+def insert_by_default_load_order(
+    ordered_ids: list[str],
+    mod_id: str,
+    assets: dict[str, ModAsset],
+) -> list[str]:
+    if not mod_id or mod_id in ordered_ids:
+        return list(ordered_ids)
+    candidate = assets.get(mod_id)
+    if candidate is None:
+        return [*ordered_ids, mod_id]
+
+    known: list[tuple[int, tuple[str, str]]] = [
+        (index, default_load_order_key(asset))
+        for index, existing_id in enumerate(ordered_ids)
+        if (asset := assets.get(existing_id)) is not None
+    ]
+    if not known:
+        return [*ordered_ids, mod_id]
+
+    tail_known_indices: list[int] = []
+    prev_known_index = [-1] * len(known)
+    for i, (_, key) in enumerate(known):
+        low = 0
+        high = len(tail_known_indices)
+        while low < high:
+            mid = (low + high) // 2
+            if known[tail_known_indices[mid]][1] < key:
+                low = mid + 1
+            else:
+                high = mid
+        if low > 0:
+            prev_known_index[i] = tail_known_indices[low - 1]
+        if low == len(tail_known_indices):
+            tail_known_indices.append(i)
+        else:
+            tail_known_indices[low] = i
+
+    backbone: list[tuple[int, tuple[str, str]]] = []
+    cursor = tail_known_indices[-1]
+    while cursor >= 0:
+        backbone.append(known[cursor])
+        cursor = prev_known_index[cursor]
+    backbone.reverse()
+
+    candidate_key = default_load_order_key(candidate)
+    slot = next(
+        (index for index, (_, key) in enumerate(backbone) if candidate_key < key),
+        -1,
+    )
+    if slot < 0:
+        insert_at = backbone[-1][0] + 1
+    elif slot == 0:
+        insert_at = backbone[0][0]
+    else:
+        left_index = backbone[slot - 1][0]
+        right_index, right_key = backbone[slot]
+        insert_at = right_index
+        for index in range(left_index + 1, right_index):
+            displaced = assets.get(ordered_ids[index])
+            if displaced is not None and default_load_order_key(displaced) > right_key:
+                insert_at = index
+                break
+
+    next_ids = list(ordered_ids)
+    next_ids.insert(insert_at, mod_id)
+    return next_ids
+
+
 class LoadOrderService:
     def __init__(self, backup_dir: Path):
         self.backup_dir = Path(backup_dir)

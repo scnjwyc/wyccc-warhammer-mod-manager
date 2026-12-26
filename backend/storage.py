@@ -1619,6 +1619,42 @@ class StateRepository:
         game_id = _normalized_game_id(game_id)
         return self.update_playset(self.get_current_playset_id(game_id), mod_ids, game_id)
 
+    def update_multiple_playsets(
+        self,
+        updates: dict[str, list[str]],
+        game_id: str = DEFAULT_GAME_ID,
+    ) -> list[dict[str, Any]]:
+        game_id = _normalized_game_id(game_id)
+        if not updates:
+            return self.list_playsets(game_id)
+        now = int(time.time() * 1000)
+        with self._lock, self._connect() as connection:
+            for playset_id in updates:
+                self._require_playset_in_game(connection, playset_id, game_id)
+            current_row = connection.execute(
+                "SELECT value FROM app_state WHERE key = ?",
+                (_game_state_key("current_playset_id", game_id),),
+            ).fetchone()
+            current_playset_id = str(current_row["value"]) if current_row else ""
+            for playset_id, mod_ids in updates.items():
+                normalized = self._replace_playset_items(connection, playset_id, mod_ids)
+                connection.execute(
+                    "UPDATE playsets SET updated_at = ? WHERE id = ? AND game_id = ?",
+                    (now, playset_id, game_id),
+                )
+                if current_playset_id == playset_id:
+                    self._write_app_state(
+                        connection,
+                        _game_state_key("enabled_order", game_id),
+                        json.dumps(normalized, ensure_ascii=False),
+                    )
+            self._write_app_state(
+                connection,
+                _game_state_key("playsets_initialized", game_id),
+                "1",
+            )
+        return self.list_playsets(game_id)
+
     def switch_playset(
         self,
         playset_id: str,

@@ -237,7 +237,7 @@ describe('ModContextMenu', () => {
         props: { open: true, x: 100, y: 740, mod, active: true, types },
       })
 
-      expect(wrapper.get('nav').attributes('style')).toContain('top: 92px')
+      expect(wrapper.get('nav').attributes('style')).toContain('top: 56px')
     } finally {
       Object.defineProperty(window, 'innerHeight', { value: originalHeight, configurable: true })
     }
@@ -305,5 +305,28 @@ describe('ModContextMenu', () => {
 
     expect(wrapper.emitted('action')).toBeUndefined()
     expect(wrapper.emitted('close')).toBeUndefined()
+  })
+
+  it('offers add-to-playsets action with batch count and emits action on click', async () => {
+    const wrapper = mount(ModContextMenu, {
+      props: {
+        open: true,
+        mod,
+        active: false,
+        types,
+        selectionCount: 3,
+        playsets: [
+          { id: 'default', name: '默认', is_default: true, mod_ids: [] },
+          { id: 'campaign', name: '战役', is_default: false, mod_ids: [] },
+        ],
+      },
+    })
+
+    const button = wrapper.get('[data-testid="context-add-to-playsets"]')
+    expect(button.attributes('disabled')).toBeUndefined()
+    expect(button.text()).toContain('添加到播放集（3项）')
+    await button.trigger('click')
+    expect(wrapper.emitted('action')[0][0]).toMatchObject({ action: 'add-to-playsets', mod })
+    expect(wrapper.emitted('close')).toHaveLength(1)
   })
 })

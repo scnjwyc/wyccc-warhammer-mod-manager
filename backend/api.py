@@ -64,7 +64,13 @@ from .game_data_patch_state import (
 from .launcher import is_game_running, launch_game, terminate_game
 from .launch_history import LaunchHistoryService
 from .launch_paths import LaunchPathAliases
-from .load_order import LoadOrderService, current_order_path, file_token
+from .load_order import (
+    LoadOrderService,
+    current_order_path,
+    default_load_order_key,
+    file_token,
+    insert_by_default_load_order,
+)
 from .games import GameDefinition
 from .models import GamePaths, ModAsset
 from .multiplayer import restore_launcher_packs, suspend_launcher_packs
@@ -308,6 +314,7 @@ class API:
             "create_playset": self._create_playset,
             "rename_playset": self._rename_playset,
             "update_playset": self._update_playset,
+            "add_mods_to_playsets": self._add_mods_to_playsets,
             "set_playset_show_hidden_mods": self._set_playset_show_hidden_mods,
             "delete_playset": self._delete_playset,
             "switch_playset": self._switch_playset,
@@ -2554,6 +2561,83 @@ class API:
             "current_playset": self.state_repository.get_current_playset(game_id),
             "missing_dependency_warnings": self._missing_dependency_warnings_payload(),
         }
+
+    def _default_load_order_key(self, mod_id: str) -> tuple[str, str]:
+        asset = self._assets.get(mod_id)
+        if asset is None:
+            return ("", "")
+        return default_load_order_key(asset)
+
+    def _insert_by_default_load_order(self, ordered_ids: list[str], mod_id: str) -> list[str]:
+        return insert_by_default_load_order(ordered_ids, mod_id, self._assets)
+
+    def _add_mods_to_playsets(
+        self,
+        mod_ids: list[str],
+        playset_ids: list[str],
+        expected_game_id: str = "",
+    ) -> dict[str, Any]:
+        with self._context_lock:
+            game_id = self._active_game().id
+            if expected_game_id and expected_game_id != game_id:
+                raise ValueError("playsetBatch.contextChanged")
+            target_playset_ids = list(
+                dict.fromkeys(str(item or "").strip() for item in (playset_ids or []) if str(item or "").strip())
+            )
+            if not target_playset_ids:
+                raise ValueError("playsetBatch.selectPlaysetsRequired")
+            canonical_mod_ids = [
+                mod_id
+                for mod_id in self._canonicalize_mod_ids(mod_ids or [])
+                if mod_id.strip() and (not self._assets or mod_id in self._assets)
+            ]
+            if not canonical_mod_ids:
+                raise ValueError("playsetBatch.selectModsRequired")
+
+            playsets_by_id = {
+                playset["id"]: playset for playset in self.state_repository.list_playsets(game_id)
+            }
+            missing_playsets = [pid for pid in target_playset_ids if pid not in playsets_by_id]
+            if missing_playsets:
+                raise ValueError("playsetBatch.playsetNotFound")
+
+            updates: dict[str, list[str]] = {}
+            updated_playset_ids: list[str] = []
+            unchanged_playset_ids: list[str] = []
+            added_entries_count = 0
+
+            for playset_id in target_playset_ids:
+                stored_ids = list(playsets_by_id[playset_id]["mod_ids"])
+                canonical_existing = self._canonicalize_mod_ids(stored_ids)
+                next_ids = list(canonical_existing)
+                added_for_playset = 0
+                for mod_id in canonical_mod_ids:
+                    if mod_id in next_ids:
+                        continue
+                    next_ids = self._insert_by_default_load_order(next_ids, mod_id)
+                    added_for_playset += 1
+                if added_for_playset > 0:
+                    updates[playset_id] = next_ids
+                    updated_playset_ids.append(playset_id)
+                    added_entries_count += added_for_playset
+                else:
+                    unchanged_playset_ids.append(playset_id)
+
+            if updates:
+                self.state_repository.update_multiple_playsets(updates, game_id)
+
+            current_playset_id = self.state_repository.get_current_playset_id(game_id)
+            current_playset_changed = current_playset_id in updates
+            payload = self._current_playset_payload()
+            return {
+                **payload,
+                "game_id": game_id,
+                "mod_count": len(canonical_mod_ids),
+                "updated_playset_ids": updated_playset_ids,
+                "unchanged_playset_ids": unchanged_playset_ids,
+                "added_entries_count": added_entries_count,
+                "current_playset_changed": current_playset_changed,
+            }
 
     def _set_playset_show_hidden_mods(self, show_hidden_mods: bool) -> dict[str, Any]:
         game_id = self._active_game().id

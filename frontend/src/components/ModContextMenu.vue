@@ -21,13 +21,14 @@ const props = defineProps({
   sfoPatchSupported: { type: Boolean, default: false },
   voiceUnitsTableCompatibilitySupported: { type: Boolean, default: true },
   folders: { type: Array, default: () => [] },
+  playsets: { type: Array, default: () => [] },
 })
 
 const emit = defineEmits(['close', 'action'])
 
 const menuStyle = computed(() => {
   const width = 246
-  const height = (props.mod?.workshop_id ? 580 : 540) + (showAiGenerate.value ? 44 : 0)
+  const height = (props.mod?.workshop_id ? 616 : 576) + (showAiGenerate.value ? 44 : 0)
     + (props.packActions ? 36 : 0) + (showVoiceUnitsCompatibility.value ? 44 : 0)
     + (showSfoPatch.value ? 38 : 0)
   const viewportWidth = typeof window === 'undefined' ? 1440 : window.innerWidth
@@ -141,6 +142,18 @@ const run = (action, value = null, close = true) => {
           </template>
         </div>
       </div>
+
+      <button
+        type="button"
+        class="context-menu-item"
+        role="menuitem"
+        :disabled="busy || !playsets.length"
+        data-testid="context-add-to-playsets"
+        @click="run('add-to-playsets')"
+      >
+        <span class="context-menu-icon">⊞</span>
+        <span>{{ batchLabel(t('playsetBatch.menuAction')) }}</span>
+      </button>
 
       <div class="context-menu-parent" data-testid="context-type-menu">
         <span class="context-menu-icon">◆</span>

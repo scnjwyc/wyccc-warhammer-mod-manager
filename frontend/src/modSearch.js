@@ -191,17 +191,81 @@ const modForId = (modsById, id) => (
   modsById instanceof Map ? modsById.get(id) : modsById?.[id]
 )
 
+const defaultLoadOrderBackbone = (orderedIds, modsById) => {
+  const known = []
+  for (let index = 0; index < orderedIds.length; index += 1) {
+    const mod = modForId(modsById, orderedIds[index])
+    if (mod) known.push({ index, mod })
+  }
+  if (!known.length) return []
+
+  // Patience-sorting LIS finds the longest subsequence already in default load
+  // order, breaking equal-length ties toward smaller (earlier-priority) keys so
+  // late-alphabet MODs manually moved to the top are treated as displaced items.
+  const tailKnownIndices = []
+  const prevKnownIndex = new Array(known.length).fill(-1)
+  for (let i = 0; i < known.length; i += 1) {
+    let low = 0
+    let high = tailKnownIndices.length
+    while (low < high) {
+      const mid = (low + high) >> 1
+      if (compareDefaultLoadOrder(known[tailKnownIndices[mid]].mod, known[i].mod) < 0) {
+        low = mid + 1
+      } else {
+        high = mid
+      }
+    }
+    if (low > 0) prevKnownIndex[i] = tailKnownIndices[low - 1]
+    tailKnownIndices[low] = i
+  }
+
+  const backbone = []
+  let cursor = tailKnownIndices[tailKnownIndices.length - 1]
+  while (cursor >= 0) {
+    backbone.push(known[cursor])
+    cursor = prevKnownIndex[cursor]
+  }
+  backbone.reverse()
+  return backbone
+}
+
 // Only the newly enabled MOD is placed by the default rule. Existing entries
-// stay in their relative order so a user's hand-tuned load order is never reset.
+// stay in their relative order so a user's hand-tuned load order is never reset,
+// and manually relocated entries (such as a late-alphabet pack moved to the top
+// or an early-alphabet pack moved to the bottom) do not pull new MODs out of
+// their natural position relative to the remaining default-ordered backbone.
 export const insertByDefaultLoadOrder = (orderedIds = [], modId, modsById = {}) => {
   if (!modId || orderedIds.includes(modId)) return [...orderedIds]
   const candidate = modForId(modsById, modId)
   if (!candidate) return [...orderedIds, modId]
-  const insertAt = orderedIds.findIndex(existingId => (
-    compareDefaultLoadOrder(candidate, modForId(modsById, existingId)) < 0
-  ))
+
+  const backbone = defaultLoadOrderBackbone(orderedIds, modsById)
   const next = [...orderedIds]
-  next.splice(insertAt < 0 ? next.length : insertAt, 0, modId)
+  if (!backbone.length) {
+    next.push(modId)
+    return next
+  }
+
+  const slot = backbone.findIndex(entry => compareDefaultLoadOrder(candidate, entry.mod) < 0)
+  let insertAt
+  if (slot < 0) {
+    insertAt = backbone[backbone.length - 1].index + 1
+  } else if (slot === 0) {
+    insertAt = backbone[0].index
+  } else {
+    const leftIndex = backbone[slot - 1].index
+    const rightEntry = backbone[slot]
+    insertAt = rightEntry.index
+    for (let index = leftIndex + 1; index < rightEntry.index; index += 1) {
+      const displaced = modForId(modsById, orderedIds[index])
+      if (displaced && compareDefaultLoadOrder(displaced, rightEntry.mod) > 0) {
+        insertAt = index
+        break
+      }
+    }
+  }
+
+  next.splice(insertAt, 0, modId)
   return next
 }
 

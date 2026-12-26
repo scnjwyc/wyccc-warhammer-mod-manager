@@ -6,7 +6,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from backend.constants import SOURCE_DATA, SOURCE_WORKSHOP
-from backend.load_order import LoadOrderService, current_order_path, file_token
+from backend.load_order import (
+    LoadOrderService,
+    current_order_path,
+    file_token,
+    insert_by_default_load_order,
+)
 from tests.helpers import make_asset, write_pack
 
 
@@ -175,6 +180,83 @@ class LoadOrderTests(unittest.TestCase):
             self.assertEqual(
                 service.import_disk_order(str(game), [asset]),
                 [asset.id],
+            )
+
+    def test_insert_by_default_load_order_ignores_manually_top_or_bottom_relocated_mods(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            specs = {
+                "unique": "!!!!!!!!!!!!!!!!!Unique_Faction_UI_III.pack",
+                "landmark": "!!!!!!!!!!landmark_comp_cn.pack",
+                "settlement": "!!!!!!!!!Settlement_Capture_Pics.pack",
+                "combine": "!!!!!!!COMBINE_ALL_CN.pack",
+                "ttcn": "TTCN-ZAXIANG.pack",
+                "tbf": "tbf_shared_defeat_traits.pack",
+                "wyccc": "wyccc_mod_manager.pack",
+                "alpha": "alpha_units.pack",
+                "mid_bang": "!!!!!!!!!!!!super_patch.pack",
+                "ultra_bang": "!!!!!!!!!!!!!!!!!!!!ultra_top.pack",
+                "bottom_bang": "!bottom_override.pack",
+            }
+            assets = {
+                mod_id: make_asset(root / pack_name, mod_id, SOURCE_WORKSHOP, str(index))
+                for index, (mod_id, pack_name) in enumerate(specs.items(), start=1)
+            }
+
+            order = ["ttcn", "unique", "landmark", "settlement", "combine"]
+            order = insert_by_default_load_order(order, "tbf", assets)
+            self.assertEqual(order, ["ttcn", "unique", "landmark", "settlement", "combine", "tbf"])
+
+            order = insert_by_default_load_order(order, "wyccc", assets)
+            self.assertEqual(
+                order,
+                ["ttcn", "unique", "landmark", "settlement", "combine", "tbf", "wyccc"],
+            )
+
+            order = insert_by_default_load_order(order, "alpha", assets)
+            self.assertEqual(
+                order,
+                ["ttcn", "unique", "landmark", "settlement", "combine", "alpha", "tbf", "wyccc"],
+            )
+
+            order = insert_by_default_load_order(order, "mid_bang", assets)
+            self.assertEqual(
+                order,
+                [
+                    "ttcn",
+                    "unique",
+                    "mid_bang",
+                    "landmark",
+                    "settlement",
+                    "combine",
+                    "alpha",
+                    "tbf",
+                    "wyccc",
+                ],
+            )
+
+            order = insert_by_default_load_order(order, "ultra_bang", assets)
+            self.assertEqual(
+                order,
+                [
+                    "ttcn",
+                    "ultra_bang",
+                    "unique",
+                    "mid_bang",
+                    "landmark",
+                    "settlement",
+                    "combine",
+                    "alpha",
+                    "tbf",
+                    "wyccc",
+                ],
+            )
+
+            # Bottom-pinned early-alphabet pack stays at the bottom
+            bottom_order = ["alpha", "tbf", "bottom_bang"]
+            self.assertEqual(
+                insert_by_default_load_order(bottom_order, "wyccc", assets),
+                ["alpha", "tbf", "wyccc", "bottom_bang"],
             )
 
 

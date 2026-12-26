@@ -92,7 +92,7 @@ const sameListState = (left, right) => (
 export const useAppStore = defineStore('app', {
   state: () => ({
     appName: "Wyccc's Mod Manager",
-    appVersion: '1.4.3',
+    appVersion: '1.4.4',
     settings: {},
     paths: {},
     gameContextRevision: 0,
@@ -893,6 +893,45 @@ export const useAppStore = defineStore('app', {
           this.notify(t('toast.playsetSwitched', { name: localizedPlaysetName(data.current_playset) }))
         }
         return data.current_playset
+      })
+    },
+    async addModsToPlaysets(modIds, playsetIds) {
+      const normalizedModIds = [...new Set((modIds || []).map(id => String(id || '').trim()).filter(Boolean))]
+      const normalizedPlaysetIds = [...new Set((playsetIds || []).map(id => String(id || '').trim()).filter(Boolean))]
+      if (!normalizedModIds.length || !normalizedPlaysetIds.length) return null
+      const revision = this.gameContextRevision
+      const gameId = this.settings.selected_game || 'warhammer3'
+      await this.flushPlaysetUpdates()
+      if (revision !== this.gameContextRevision) return null
+      const previousSnapshot = this.listStateSnapshot()
+      return this.withBusy(t('playsetBatch.busySaving'), async () => {
+        const data = await invoke('add_mods_to_playsets', normalizedModIds, normalizedPlaysetIds, gameId)
+        if (!this.isCurrentGameResult(data, revision)) return null
+        if (data.current_playset_changed) {
+          const nextActiveIds = Array.isArray(data.ordered_mod_ids) ? data.ordered_mod_ids : []
+          if (!sameIds(previousSnapshot.activeIds, nextActiveIds)) {
+            this.rememberListStateForUndo(previousSnapshot)
+          }
+          this.applyPlaysetPayload(data, true)
+          this.dirty = true
+          await this.recordCurrentPlaysetChange()
+        } else {
+          this.playsets = data.playsets || this.playsets
+          if (Object.prototype.hasOwnProperty.call(data, 'missing_dependency_warnings')) {
+            this.applyMissingDependencyWarnings(data.missing_dependency_warnings)
+          }
+        }
+        const updatedCount = Array.isArray(data.updated_playset_ids) ? data.updated_playset_ids.length : 0
+        const skippedCount = Array.isArray(data.unchanged_playset_ids) ? data.unchanged_playset_ids.length : 0
+        const modCount = Number(data.mod_count || normalizedModIds.length)
+        if (updatedCount > 0 && skippedCount > 0) {
+          this.notify(t('playsetBatch.toastAddedWithSkipped', { playsets: updatedCount, skipped: skippedCount }))
+        } else if (updatedCount > 0) {
+          this.notify(t('playsetBatch.toastAdded', { mods: modCount, playsets: updatedCount }))
+        } else {
+          this.notify(t('playsetBatch.toastAlreadyIncluded'), 'warning')
+        }
+        return data
       })
     },
     async setCurrentPlaysetShowHiddenMods(showHidden) {

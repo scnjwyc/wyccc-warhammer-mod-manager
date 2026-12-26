@@ -135,15 +135,67 @@ describe('default load-order placement', () => {
     ])
   })
 
-  it('does not reshuffle existing manual positions while adding the new MOD', () => {
+  it('does not let a manually top-moved late-alphabet MOD pull subsequent MODs to position 1', () => {
     const modsById = new Map([
-      ['zeta', { id: 'zeta', pack_name: 'zeta.pack' }],
-      ['alpha', { id: 'alpha', pack_name: 'alpha.pack' }],
-      ['middle', { id: 'middle', pack_name: 'middle.pack' }],
+      ['unique', { id: 'unique', pack_name: '!!!!!!!!!!!!!!!!!Unique_Faction_UI_III.pack' }],
+      ['landmark', { id: 'landmark', pack_name: '!!!!!!!!!!landmark_comp_cn.pack' }],
+      ['settlement', { id: 'settlement', pack_name: '!!!!!!!!!Settlement_Capture_Pics.pack' }],
+      ['combine', { id: 'combine', pack_name: '!!!!!!!COMBINE_ALL_CN.pack' }],
+      ['ttcn', { id: 'ttcn', pack_name: 'TTCN-ZAXIANG.pack' }],
+      ['tbf', { id: 'tbf', pack_name: 'tbf_shared_defeat_traits.pack' }],
+      ['wyccc', { id: 'wyccc', pack_name: 'wyccc_mod_manager.pack' }],
+      ['alpha', { id: 'alpha', pack_name: 'alpha_units.pack' }],
+      ['midBang', { id: 'midBang', pack_name: '!!!!!!!!!!!!super_patch.pack' }],
+      ['ultraBang', { id: 'ultraBang', pack_name: '!!!!!!!!!!!!!!!!!!!!ultra_top.pack' }],
     ])
 
+    let order = ['ttcn', 'unique', 'landmark', 'settlement', 'combine']
+    order = insertByDefaultLoadOrder(order, 'tbf', modsById)
+    expect(order).toEqual(['ttcn', 'unique', 'landmark', 'settlement', 'combine', 'tbf'])
+
+    order = insertByDefaultLoadOrder(order, 'wyccc', modsById)
+    expect(order).toEqual(['ttcn', 'unique', 'landmark', 'settlement', 'combine', 'tbf', 'wyccc'])
+
+    order = insertByDefaultLoadOrder(order, 'alpha', modsById)
+    expect(order).toEqual(['ttcn', 'unique', 'landmark', 'settlement', 'combine', 'alpha', 'tbf', 'wyccc'])
+
+    order = insertByDefaultLoadOrder(order, 'midBang', modsById)
+    expect(order).toEqual(['ttcn', 'unique', 'midBang', 'landmark', 'settlement', 'combine', 'alpha', 'tbf', 'wyccc'])
+
+    order = insertByDefaultLoadOrder(order, 'ultraBang', modsById)
+    expect(order).toEqual(['ttcn', 'ultraBang', 'unique', 'midBang', 'landmark', 'settlement', 'combine', 'alpha', 'tbf', 'wyccc'])
+  })
+
+  it('preserves manual positions for top-moved, bottom-moved, and locally relocated MODs', () => {
+    const modsById = new Map([
+      ['bang', { id: 'bang', pack_name: '!bottom_override.pack' }],
+      ['alpha', { id: 'alpha', pack_name: 'alpha.pack' }],
+      ['beta', { id: 'beta', pack_name: 'beta.pack' }],
+      ['charlie', { id: 'charlie', pack_name: 'charlie.pack' }],
+      ['delta', { id: 'delta', pack_name: 'delta.pack' }],
+      ['middle', { id: 'middle', pack_name: 'middle.pack' }],
+      ['omega', { id: 'omega', pack_name: 'omega.pack' }],
+      ['zeta', { id: 'zeta', pack_name: 'zeta.pack' }],
+    ])
+
+    // 2-item tie with zeta moved above alpha keeps zeta at top and appends middle after alpha
     expect(insertByDefaultLoadOrder(['zeta', 'alpha'], 'middle', modsById)).toEqual([
-      'middle', 'zeta', 'alpha',
+      'zeta', 'alpha', 'middle',
+    ])
+
+    // Early-alphabet MOD manually moved to the bottom stays at the bottom
+    expect(insertByDefaultLoadOrder(['alpha', 'beta', 'delta', 'bang'], 'middle', modsById)).toEqual([
+      'alpha', 'beta', 'delta', 'middle', 'bang',
+    ])
+
+    // Submod moved directly above its parent stays attached above that parent
+    expect(insertByDefaultLoadOrder(['alpha', 'zeta', 'delta', 'omega'], 'beta', modsById)).toEqual([
+      'alpha', 'beta', 'zeta', 'delta', 'omega',
+    ])
+
+    // MOD moved directly below another MOD stays attached below it
+    expect(insertByDefaultLoadOrder(['alpha', 'beta', 'bang', 'delta', 'omega'], 'charlie', modsById)).toEqual([
+      'alpha', 'beta', 'bang', 'charlie', 'delta', 'omega',
     ])
   })
 })
